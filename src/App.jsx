@@ -1,9 +1,12 @@
 import { useState, useCallback, useRef } from 'react';
 import Header from './components/Header';
 import HeroBanner from './components/HeroBanner';
+import Filters from './components/Filters';
+import SortBar from './components/SortBar';
 import ProductGrid from './components/ProductGrid';
 import ProductModal from './components/ProductModal';
 import { products } from './data/products';
+import { useFilters } from './hooks/useFilters';
 import './index.css';
 
 /**
@@ -16,6 +19,17 @@ import './index.css';
 function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const lastFocusedElement = useRef(null);
+
+  const {
+    filters,
+    filteredProducts,
+    activeFilterCount,
+    setCategory,
+    setPriceRange,
+    setSortBy,
+    setInStockOnly,
+    clearFilters
+  } = useFilters(products);
 
   const handleProductClick = useCallback((product) => {
     lastFocusedElement.current = document.activeElement;
@@ -42,11 +56,32 @@ function App() {
         <HeroBanner />
         
         <div className="max-w-[1400px] mx-auto px-6 py-10 pb-20 max-sm:px-4 max-sm:py-6 max-sm:pb-16">
-          <ProductGrid 
-            products={products} 
-            onProductClick={handleProductClick}
-            totalCount={products.length}
-          />
+          <div className="grid grid-cols-[280px_1fr] gap-10 items-start max-[900px]:grid-cols-1 max-[900px]:gap-6">
+            <Filters
+              filters={filters}
+              activeFilterCount={activeFilterCount}
+              onCategoryChange={setCategory}
+              onPriceChange={setPriceRange}
+              onSortChange={setSortBy}
+              onStockChange={setInStockOnly}
+              onClearFilters={clearFilters}
+            />
+            <div className="min-w-0">
+              <SortBar
+                productCount={filteredProducts.length}
+                totalCount={products.length}
+                sortBy={filters.sortBy}
+                onSortChange={setSortBy}
+                activeFilterCount={activeFilterCount}
+                onClearFilters={clearFilters}
+              />
+              <ProductGrid 
+                products={filteredProducts} 
+                onProductClick={handleProductClick}
+                totalCount={products.length}
+              />
+            </div>
+          </div>
         </div>
       </main>
 
