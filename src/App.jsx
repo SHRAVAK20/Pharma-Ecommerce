@@ -1,7 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import Header from './components/Header';
 import HeroBanner from './components/HeroBanner';
 import ProductGrid from './components/ProductGrid';
+import ProductModal from './components/ProductModal';
 import { products } from './data/products';
 import './index.css';
 
@@ -14,10 +15,15 @@ import './index.css';
  */
 function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const lastFocusedElement = useRef(null);
 
   const handleProductClick = useCallback((product) => {
+    lastFocusedElement.current = document.activeElement;
     setSelectedProduct(product);
-    // Modal will be implemented in next commit
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedProduct(null);
   }, []);
 
   return (
@@ -43,6 +49,15 @@ function App() {
           />
         </div>
       </main>
+
+      {/* Product Detail Modal */}
+      {selectedProduct && (
+        <ProductModal
+          product={selectedProduct}
+          onClose={handleCloseModal}
+          triggerRef={lastFocusedElement}
+        />
+      )}
 
       {/* Footer with additional SEO-friendly links */}
       <footer className="bg-[#faf8f5] border-t border-black/5 mt-auto">
