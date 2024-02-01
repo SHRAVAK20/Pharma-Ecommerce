@@ -5,6 +5,8 @@ import Filters from './components/Filters';
 import SortBar from './components/SortBar';
 import ProductGrid from './components/ProductGrid';
 import ProductModal from './components/ProductModal';
+import StructuredData from './components/StructuredData';
+import SEOHead from './components/SEOHead';
 import { products } from './data/products';
 import { useFilters } from './hooks/useFilters';
 import './index.css';
@@ -42,6 +44,12 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {/* JSON-LD Structured Data for SEO */}
+      <StructuredData products={products} />
+      
+      {/* Dynamic SEO Head Updates */}
+      <SEOHead filters={filters} />
+      
       {/* Skip to main content link for accessibility */}
       <a 
         href="#main-content" 
